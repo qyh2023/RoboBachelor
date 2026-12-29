@@ -26,6 +26,9 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#ifdef H3510_WHEEL_TEST
+#include "h3510_test.h"
+#endif
 #include "bsp_imu.h"
 #include "bsp_dbus.h"
 #include "bsp_tune.h"
@@ -56,6 +59,7 @@
 
 /* USER CODE BEGIN PV */
 extern UART_HandleTypeDef huart8;
+#ifndef H3510_WHEEL_TEST
 static uint32_t last_ctrl_tick = 0;
 static uint32_t last_print_tick = 0;
 static char dbg_buf[256];
@@ -64,6 +68,7 @@ float target_v       = 0.0f; // 历史全局量；实际控制使用 g_state.tar
 float target_turn    = 0.0f; // 目标转向角速度 (rad/s)
 float target_leg_len = 100.0f; // 目标腿长 (mm)
 
+#endif
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -105,6 +110,41 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+#ifdef H3510_WHEEL_TEST
+  /* Bench only. Skip chassis initialization and all joint commands. */
+  MX_CAN1_Init();
+  GPIO_InitTypeDef key = {0};
+  key.Pin = GPIO_PIN_2;
+  key.Mode = GPIO_MODE_INPUT;
+  key.Pull = GPIO_PULLDOWN;
+  HAL_GPIO_Init(GPIOB, &key);
+
+  CAN_FilterTypeDef filter = {0};
+  filter.FilterMode = CAN_FILTERMODE_IDMASK;
+  filter.FilterScale = CAN_FILTERSCALE_32BIT;
+  filter.FilterMaskIdHigh = 0xFFFFU; /* Master ID 0, standard data frames only */
+  filter.FilterMaskIdLow = 0xFFFFU;
+  filter.FilterFIFOAssignment = CAN_RX_FIFO0;
+  filter.FilterActivation = ENABLE;
+  filter.SlaveStartFilterBank = 14;
+  if (HAL_CAN_ConfigFilter(&hcan1, &filter) != HAL_OK ||
+      HAL_CAN_Start(&hcan1) != HAL_OK) Error_Handler();
+
+  h3510_disable_both();
+  HAL_GPIO_WritePin(LED_RED_GPIO_Port, LED_RED_Pin, GPIO_PIN_SET);
+  while (1) {
+      HAL_GPIO_WritePin(LED_GREEN_GPIO_Port, LED_GREEN_Pin, GPIO_PIN_RESET);
+      h3510_wait_for_press();
+      HAL_GPIO_WritePin(LED_GREEN_GPIO_Port, LED_GREEN_Pin, GPIO_PIN_SET);
+      if (!h3510_run_once()) {
+          HAL_GPIO_WritePin(LED_RED_GPIO_Port, LED_RED_Pin, GPIO_PIN_RESET);
+          while (1) {
+              h3510_disable_both();
+              HAL_Delay(50);
+          }
+      }
+  }
+#else
   MX_DMA_Init();
   MX_SPI5_Init();
   MX_USART6_UART_Init();
@@ -245,6 +285,7 @@ int main(void)
     }
   }
   /* USER CODE END 3 */
+#endif
 }
 
 /**

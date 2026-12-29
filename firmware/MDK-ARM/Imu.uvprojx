@@ -49,7 +49,7 @@
             <InvalidFlash>1</InvalidFlash>
           </TargetStatus>
           <OutputDirectory>Imu\</OutputDirectory>
-          <OutputName>Imu</OutputName>
+          <OutputName>H3510_Test</OutputName>
           <CreateExecutable>1</CreateExecutable>
           <CreateLib>0</CreateLib>
           <CreateHexFile>0</CreateHexFile>
@@ -337,7 +337,7 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls>--C99</MiscControls>
-              <Define>USE_HAL_DRIVER,STM32F427xx</Define>
+              <Define>USE_HAL_DRIVER,STM32F427xx,H3510_WHEEL_TEST</Define>
               <Undefine />
               <IncludePath>../Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;./bsp;../MDK-ARM/bsp;../Src/motor;../Src/control;..\ThirdParty\LibDriverMPU6500;..\ThirdParty\Mahony</IncludePath>
             </VariousControls>
@@ -1665,6 +1665,11 @@
         <Group>
           <GroupName>Application/motor</GroupName>
           <Files>
+            <File>
+              <FileName>h3510_test.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Src\motor\h3510_test.c</FilePath>
+            </File>
             <File>
               <FileName>dm4310.c</FileName>
               <FileType>1</FileType>

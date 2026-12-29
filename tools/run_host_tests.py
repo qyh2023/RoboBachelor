@@ -18,6 +18,7 @@ def main():
     root=Path(__file__).resolve().parents[1]
     out=args.output.resolve();out.mkdir(parents=True,exist_ok=True)
     cases={
+        'h3510_test':['tests/test_h3510_bench.c','firmware/Src/motor/h3510_test.c'],
         'legacy_stop':['tests/test_legacy_stop.c','firmware/Src/control/state_estimator.c'],
         'imu_port':['tests/test_imu_port.c','firmware/MDK-ARM/bsp/imu_port.c'],
         'imu_backend':['tests/test_imu_backend.c','firmware/MDK-ARM/bsp/bsp_imu.c','firmware/MDK-ARM/bsp/imu_ist8310_aux.c','firmware/ThirdParty/LibDriverMPU6500/driver_mpu6500.c','firmware/ThirdParty/Mahony/MahonyAHRS.c'],
